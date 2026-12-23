@@ -39,11 +39,13 @@ sequenceDiagram
 
 ```text
 pxe-virt-lab/
-├── server/                    # Main Debian server configuration
+├── server/                    # Main Debian server configuration & automation
 │   ├── dnsmasq.conf           # ProxyDHCP + TFTP (UEFI & iPXE chainloading)
 │   ├── exports                # NFS share configuration (/srv/vms)
-│   └── menu.ipxe              # iPXE boot menu script
+│   ├── menu.ipxe              # iPXE boot menu script
+│   └── setup-server.sh        # Automated server installation & deployment script
 └── client-image/              # Client netboot image config for Debian live-build
+    ├── build.sh               # Automated live-build script (outputs to ./output/)
     └── config/
         ├── package-lists/
         │   └── my.list.chroot # Package list (linux-image, live-boot, xorg, openbox, qemu)
@@ -60,36 +62,23 @@ pxe-virt-lab/
 ## Quick Deployment
 
 ### 1. Server Setup (Debian)
-1. Install the required services:
+1. Edit `server/dnsmasq.conf`, `server/menu.ipxe`, and `server/exports` to match your server's IP address, subnet, and network interface name.
+2. Run the automated setup script (installs `dnsmasq`, `nginx`, `nfs-kernel-server`, downloads `x86_64-efi/ipxe.efi`, and deploys configs):
    ```bash
-   sudo apt update && sudo apt install -y dnsmasq nginx nfs-kernel-server wget
-   ```
-2. Download the `ipxe.efi` bootloader into the TFTP root:
-   ```bash
-   sudo mkdir -p /srv/tftp /var/www/html/kvm /srv/vms
-   sudo wget -O /srv/tftp/ipxe.efi https://ipxe.org
-   ```
-3. Copy the configuration files from `server/` to their target paths (`/etc/dnsmasq.conf`, `/etc/exports`, `/var/www/html/menu.ipxe`), updating the server IP address and network interface name.
-4. Apply and restart the services:
-   ```bash
-   sudo exportfs -ra
-   sudo systemctl restart dnsmasq nginx nfs-kernel-server
+   cd server
+   chmod +x setup-server.sh
+   sudo ./setup-server.sh
    ```
 
 ### 2. Building the Client Image (`live-build`)
-1. Inside `client-image/`, initialize the configuration and build the netboot image:
+1. Update the NFS server IP inside `client-image/config/includes.chroot/usr/local/bin/start-vm.sh` if needed.
+2. Run the automated build script:
    ```bash
-   lb config \
-     --distribution bookworm \
-     --binary-images netboot \
-     --security false \
-     --apt-indices false \
-     --linux-packages none \
-     --bootappend-live "boot=live components quiet splash"
-
-   sudo lb build
+   cd client-image
+   chmod +x build.sh
+   ./build.sh
    ```
-2. Transfer the generated artifacts (`chroot/boot/vmlinuz-*`, `chroot/boot/initrd.img-*`, `binary/live/filesystem.squashfs`) to `/var/www/html/kvm/` on the server as `vmlinuz`, `initrd.img`, and `filesystem.squashfs`.
+3. Copy the three generated artifacts from `client-image/output/` (`vmlinuz`, `initrd.img`, `filesystem.squashfs`) to `/var/www/html/kvm/` on the server.
 
 ### 3. Adding New Virtual Machines
 1. Place a virtual disk image (e.g., `debian_lab.qcow2`) into `/srv/vms/` on the server.
