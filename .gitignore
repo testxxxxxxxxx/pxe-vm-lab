@@ -1,0 +1,17 @@
+client-image/cache/
+client-image/chroot/
+client-image/binary/
+client-image/tftpboot/
+client-image/.build/
+client-image/build.log
+
+client-image/auto/
+client-image/local/
+client-image/config/*
+!client-image/config/package-lists/
+!client-image/config/includes.chroot/
+
+*.qcow2
+*.iso
+*.efi
+*.squashfs

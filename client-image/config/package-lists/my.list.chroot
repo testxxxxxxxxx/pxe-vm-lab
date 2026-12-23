@@ -1,0 +1,1 @@
+linux-image-amd64 live-boot live-config systemd-sysv xorg openbox qemu-system-x86 nfs-common bridge-utils isc-dhcp-client curl xterm
