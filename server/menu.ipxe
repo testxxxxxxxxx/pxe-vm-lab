@@ -1,0 +1,29 @@
+#!ipxe
+
+:start
+menu vm Lab - Wybierz srodowisko
+item --gap--             --- Maszyny Wirtualne (QEMU/KVM) ---
+item debian_lab          Uruchom Debian Lab (debian_lab.qcow2)
+item --gap--             --- System lokalny i narzedzia ---
+item local               Start z dysku lokalnego
+item shell               Konsola IPXE
+item reboot              Restart komputera
+
+choose --timeout 10000 --default local selected || goto start
+goto ${selected}
+
+:debian_lab
+set base http://192.168.1
+kernel ${base}/vmlinuz boot=live components fetch=${base}/filesystem.squashfs vm=debian_lab.qcow2
+initrd ${base}/initrd.img
+boot
+
+:local
+exit
+
+:shell
+shell
+goto start
+
+:reboot
+reboot
