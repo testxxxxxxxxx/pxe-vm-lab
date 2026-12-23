@@ -1,4 +1,4 @@
-# PXE Virtual Lab (QEMU/KVM Thin-Client Infrastructure)
+# PXE VM Lab (QEMU/KVM Thin-Client Infrastructure)
 
 A stateless network boot (PXE / UEFI) system. It allows workstations to boot and run **QEMU/KVM** virtual machines directly over the network without using a local hard drive, utilizing RAM-based *Copy-on-Write* overlays and *Bridged Networking*.
 
